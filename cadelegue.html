@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DROITS // Système de Gestion</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800;900&family=Instrument+Serif:ital@0;1&family=Martian+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        @keyframes slide-in-left {
+            from {
+                transform: translateX(-100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slide-in-right {
+            from {
+                transform: translateX(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes slide-up {
+            from {
+                transform: translateY(50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        @keyframes rotate-in {
+            from {
+                transform: rotate(-5deg) scale(0.95);
+                opacity: 0;
+            }
+            to {
+                transform: rotate(0deg) scale(1);
+                opacity: 1;
+            }
+        }
+
+        .animate-slide-left {
+            animation: slide-in-left 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        
+        .animate-slide-right {
+            animation: slide-in-right 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        
+        .animate-slide-up {
+            animation: slide-up 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        
+        .animate-rotate-in {
+            animation: rotate-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+        .delay-400 { animation-delay: 0.4s; }
+
+        .grain {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            mix-blend-mode: overlay;
+        }
+
+        .text-outline {
+            text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+        }
+
+        .hover-lift {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .hover-lift:hover {
+            transform: translateY(-8px) rotate(-1deg);
+        }
+
+        .chip-interactive {
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .chip-interactive:hover {
+            transform: scale(1.1);
+        }
+
+        .chip-interactive:active {
+            transform: scale(0.95);
+        }
+
+        .toggle-switch {
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .toggle-switch.active .toggle-circle {
+            transform: translateX(1.75rem);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .font-serif {
+            font-family: 'Instrument Serif', serif;
+        }
+
+        .font-mono {
+            font-family: 'Martian Mono', monospace;
+        }
+
+        /* Brutal borders */
+        .brutal-border {
+            border: 4px solid #000;
+            box-shadow: 8px 8px 0 #000;
+        }
+
+        .brutal-border-sm {
+            border: 3px solid #000;
+            box-shadow: 4px 4px 0 #000;
+        }
+
+        /* Striped background */
+        .striped {
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 10px,
+                rgba(0,0,0,0.03) 10px,
+                rgba(0,0,0,0.03) 20px
+            );
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'electric': '#FFFF00',
+                        'cyber': '#00FF88',
+                        'brutal': '#FF0055',
+                        'void': '#0A0E27',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gray-50 overflow-x-hidden">
+    <!-- Grain overlay -->
+    <div class="fixed inset-0 pointer-events-none grain z-50"></div>
+
+    <!-- Hero Section - Brutalist Header -->
+    <header class="relative bg-void text-white overflow-hidden">
+        <div class="absolute inset-0 opacity-10">
+            <div class="absolute top-0 left-0 w-full h-full" style="background: repeating-linear-gradient(0deg, transparent, transparent 2px, #FFFF00 2px, #FFFF00 4px);"></div>
+        </div>
+        
+        <div class="max-w-[1600px] mx-auto px-8 py-16 relative z-10">
+            <div class="flex items-start justify-between mb-12">
+                <div class="animate-slide-left opacity-0">
+                    <div class="font-mono text-cyber text-sm mb-4 tracking-widest">SYSTEM v2.5.0</div>
+                    <h1 class="text-8xl font-black leading-none mb-4 tracking-tight">
+                        DROITS<span class="text-electric">//</span>
+                    </h1>
+                    <div class="flex items-center gap-4">
+                        <div class="h-1 w-24 bg-electric"></div>
+                        <p class="font-serif italic text-2xl text-gray-300">
+                            Gestion centralisée des accès
+                        </p>
+                    </div>
+                </div>
+                
+                <div class="animate-slide-right opacity-0 delay-200 bg-electric text-black px-8 py-4 brutal-border-sm rotate-2 hover:rotate-0 transition-transform">
+                    <div class="font-mono text-xs mb-1">STACK</div>
+                    <div class="font-black text-lg">Angular × SCSS</div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-4 gap-4 animate-slide-up opacity-0 delay-300">
+                <div class="bg-white/10 backdrop-blur-sm p-4 border-l-4 border-cyber">
+                    <div class="font-mono text-xs text-cyber mb-1">MODULES</div>
+                    <div class="text-3xl font-black">12+</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm p-4 border-l-4 border-brutal">
+                    <div class="font-mono text-xs text-brutal mb-1">UTILISATEURS</div>
+                    <div class="text-3xl font-black">247</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm p-4 border-l-4 border-electric">
+                    <div class="font-mono text-xs text-electric mb-1">DROITS</div>
+                    <div class="text-3xl font-black">3</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm p-4 border-l-4 border-white">
+                    <div class="font-mono text-xs text-gray-300 mb-1">TEMPS RÉEL</div>
+                    <div class="text-3xl font-black">✓</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-[1600px] mx-auto px-8 py-16">
+        
+        <!-- Section Title -->
+        <div class="mb-16 animate-slide-left opacity-0 delay-100">
+            <h2 class="text-6xl font-black mb-4 tracking-tight">
+                QUATRE<span class="text-brutal">.</span> INTERFACES<span class="text-cyber">.</span>
+            </h2>
+            <p class="text-xl text-gray-600 font-serif italic max-w-2xl">
+                Conçues pour répondre à chaque contexte d'utilisation avec une approche visuelle distinctive.
+            </p>
+        </div>
+
+        <!-- Interface Grid - Asymmetric Layout -->
+        <div class="space-y-12">
+            
+            <!-- Row 1: Matrix + Users (60/40 split) -->
+            <div class="grid grid-cols-5 gap-8 animate-slide-up opacity-0 delay-200">
+                <!-- Interface 1: Matrix - 3 columns -->
+                <div class="col-span-3 bg-white brutal-border hover-lift">
+                    <div class="p-8 bg-gray-50 border-b-4 border-black">
+                        <div class="flex items-start justify-between mb-4">
+                            <div>
+                                <div class="font-mono text-xs text-brutal mb-2 tracking-wider">[ 01 ] MATRICE</div>
+                                <h3 class="text-3xl font-black mb-2">Contrôle Global</h3>
+                                <p class="text-gray-600 font-serif italic">Vision matricielle instantanée</p>
+                            </div>
+                            <div class="w-16 h-16 bg-brutal flex items-center justify-center text-4xl">
+                                📊
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="p-8">
+                        <div class="space-y-3">
+                            <!-- Header -->
+                            <div class="grid grid-cols-4 gap-4 pb-3 border-b-2 border-black">
+                                <div class="font-mono text-xs font-bold">UTILISATEUR</div>
+                                <div class="font-mono text-xs font-bold text-center">COMPTA</div>
+                                <div class="font-mono text-xs font-bold text-center">RH</div>
+                                <div class="font-mono text-xs font-bold text-center">VENTES</div>
+                            </div>
+                            
+                            <!-- Row 1 -->
+                            <div class="grid grid-cols-4 gap-4 items-center py-3 hover:bg-gray-50 transition-colors">
+                                <div>
+                                    <div class="font-bold">M. Dupont</div>
+                                    <div class="text-xs text-gray-500 font-mono">ASSISTANTE</div>
+                                </div>
+                                <div class="flex justify-center">
+                                    <span class="chip-interactive px-3 py-1 bg-cyber text-black text-xs font-bold border-2 border-black">
+                                        EDIT
+                                    </span>
+                                </div>
+                                <div class="flex justify-center">
+                                    <span class="chip-interactive px-3 py-1 bg-yellow-200 text-black text-xs font-bold border-2 border-black">
+                                        VIEW
+                                    </span>
+                                </div>
+                                <div class="flex justify-center">
+                                    <span class="chip-interactive px-3 py-1 bg-brutal text-white text-xs font-bold border-2 border-black">
+                                        ADMIN
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <!-- Row 2 -->
+                            <div class="grid grid-cols-4 gap-4 items-center py-3 hover:bg-gray-50 transition-colors">
+                                <div>
+                                    <div class="font-bold">J. Martin</div>
+                                    <div class="text-xs text-gray-500 font-mono">MANAGER</div>
+                                </div>
+                                <div class="flex justify-center">
+                                    <span class="chip-interactive px-3 py-1 bg-brutal text-white text-xs font-bold border-2 border-black">
+                                        ADMIN
+                                    </span>
+                                </div>
+                                <div class="flex justify-center">
+                                    <span class="chip-interactive px-3 py-1 bg-cyber text-black text-xs font-bold border-2 border-black">
+                                        EDIT
+                                    </span>
+                                </div>
+                                <div class="flex justify-center">
+                                    <span class="chip-interactive px-3 py-1 bg-yellow-200 text-black text-xs font-bold border-2 border-black">
+                                        VIEW
+                                    </span>
+                                </div>
+                            </div>
+                            
+                            <!-- Row 3 -->
+                            <div class="grid grid-cols-4 gap-4 items-center py-3 hover:bg-gray-50 transition-colors">
+                                <div>
+                                    <div class="font-bold">S. Laurent</div>
+                                    <div class="text-xs text-gray-500 font-mono">ANALYSTE</div>
+                                </div>
+                                <div class="flex justify-center">
+                                    <span class="chip-interactive px-3 py-1 bg-yellow-200 text-black text-xs font-bold border-2 border-black">
+                                        VIEW
+                                    </span>
+                                </div>
+                                <div class="flex justify-center">
+                                    <span class="chip-interactive px-3 py-1 bg-yellow-200 text-black text-xs font-bold border-2 border-black">
+                                        VIEW
+                                    </span>
+                                </div>
+                                <div class="flex justify-center">
+                                    <span class="chip-interactive px-3 py-1 bg-cyber text-black text-xs font-bold border-2 border-black">
+                                        EDIT
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 p-4 bg-electric/20 border-l-4 border-electric">
+                            <div class="font-mono text-xs font-bold mb-1">AVANTAGES →</div>
+                            <p class="text-sm">Modification instantanée • Vision globale • Multi-utilisateurs</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Interface 2: Users - 2 columns -->
+                <div class="col-span-2 bg-white brutal-border hover-lift">
+                    <div class="p-8 bg-gray-900 text-white border-b-4 border-black">
+                        <div class="font-mono text-xs text-cyber mb-2 tracking-wider">[ 02 ] PERSONNEL</div>
+                        <h3 class="text-3xl font-black mb-2">Vue Utilisateurs</h3>
+                        <p class="text-gray-300 font-serif italic">Approche centrée personne</p>
+                    </div>
+                    
+                    <div class="p-8">
+                        <div class="grid grid-cols-2 gap-4 mb-6">
+                            <div class="group cursor-pointer bg-gradient-to-br from-brutal to-pink-600 text-white p-6 border-3 border-black hover:scale-105 transition-transform">
+                                <div class="text-4xl font-black mb-2">MD</div>
+                                <div class="font-bold">Marie Dupont</div>
+                                <div class="text-xs opacity-80 font-mono">ASSISTANTE</div>
+                            </div>
+                            <div class="group cursor-pointer bg-gradient-to-br from-cyber to-green-600 text-black p-6 border-3 border-black hover:scale-105 transition-transform">
+                                <div class="text-4xl font-black mb-2">JM</div>
+                                <div class="font-bold">Jean Martin</div>
+                                <div class="text-xs opacity-80 font-mono">MANAGER</div>
+                            </div>
+                            <div class="group cursor-pointer bg-gradient-to-br from-electric to-orange-400 text-black p-6 border-3 border-black hover:scale-105 transition-transform">
+                                <div class="text-4xl font-black mb-2">SL</div>
+                                <div class="font-bold">Sophie Laurent</div>
+                                <div class="text-xs opacity-80 font-mono">ANALYSTE</div>
+                            </div>
+                            <div class="group cursor-pointer bg-gradient-to-br from-blue-500 to-purple-600 text-white p-6 border-3 border-black hover:scale-105 transition-transform">
+                                <div class="text-4xl font-black mb-2">PD</div>
+                                <div class="font-bold">Pierre Durand</div>
+                                <div class="text-xs opacity-80 font-mono">DEV</div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-6 border-4 border-brutal">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="font-mono text-xs font-bold">DROITS → M. DUPONT</span>
+                                <span class="text-brutal text-2xl">⚙️</span>
+                            </div>
+                            
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-3 bg-white border-2 border-black">
+                                    <span class="font-bold text-sm">📊 Comptabilité</span>
+                                    <div class="toggle-switch active w-14 h-7 bg-cyber border-2 border-black relative cursor-pointer" onclick="this.classList.toggle('active')">
+                                        <div class="toggle-circle absolute w-5 h-5 bg-black top-0.5 left-0.5 transition-transform duration-300"></div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-white border-2 border-black">
+                                    <span class="font-bold text-sm">👥 Ressources Humaines</span>
+                                    <div class="toggle-switch active w-14 h-7 bg-cyber border-2 border-black relative cursor-pointer" onclick="this.classList.toggle('active')">
+                                        <div class="toggle-circle absolute w-5 h-5 bg-black top-0.5 left-0.5 transition-transform duration-300"></div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-white border-2 border-black">
+                                    <span class="font-bold text-sm">💰 Ventes</span>
+                                    <div class="toggle-switch w-14 h-7 bg-gray-300 border-2 border-black relative cursor-pointer" onclick="this.classList.toggle('active')">
+                                        <div class="toggle-circle absolute w-5 h-5 bg-black top-0.5 left-0.5 transition-transform duration-300"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 p-4 bg-cyber/20 border-l-4 border-cyber">
+                            <div class="font-mono text-xs font-bold mb-1">AVANTAGES →</div>
+                            <p class="text-sm">Interface intuitive • Focus individuel • Toggles visuels</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Row 2: Wizard + Design System (40/60 split) -->
+            <div class="grid grid-cols-5 gap-8 animate-slide-up opacity-0 delay-300">
+                <!-- Interface 3: Wizard - 2 columns -->
+                <div class="col-span-2 bg-white brutal-border hover-lift">
+                    <div class="p-8 bg-gradient-to-br from-purple-600 to-blue-600 text-white border-b-4 border-black">
+                        <div class="font-mono text-xs text-electric mb-2 tracking-wider">[ 03 ] ASSISTANT</div>
+                        <h3 class="text-3xl font-black mb-2">Délégation Guidée</h3>
+                        <p class="text-gray-100 font-serif italic">Wizard en 3 étapes</p>
+                    </div>
+                    
+                    <div class="p-8">
+                        <!-- Steps -->
+                        <div class="flex gap-2 mb-6">
+                            <div class="flex-1 bg-gray-200 p-3 border-2 border-black">
+                                <div class="font-mono text-xs mb-1">STEP 1</div>
+                                <div class="font-bold text-sm">Qui</div>
+                            </div>
+                            <div class="flex-1 bg-electric p-3 border-2 border-black">
+                                <div class="font-mono text-xs mb-1">STEP 2</div>
+                                <div class="font-bold text-sm">Quoi</div>
+                            </div>
+                            <div class="flex-1 bg-gray-200 p-3 border-2 border-black">
+                                <div class="font-mono text-xs mb-1">STEP 3</div>
+                                <div class="font-bold text-sm">Niveau</div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4 font-mono text-xs font-bold">SÉLECTION MODULES →</div>
+                        
+                        <div class="space-y-3">
+                            <div class="module-select border-4 border-cyber bg-cyber/10 p-4 cursor-pointer hover:bg-cyber/30 transition-colors">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-2xl">📊</span>
+                                        <span class="font-bold">Comptabilité</span>
+                                    </div>
+                                    <div class="w-6 h-6 bg-cyber border-2 border-black flex items-center justify-center">
+                                        <span class="text-black font-black">✓</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="module-select border-2 border-black bg-white p-4 cursor-pointer hover:bg-gray-50 transition-colors">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-2xl">👥</span>
+                                        <span class="font-bold">Ressources Humaines</span>
+                                    </div>
+                                    <div class="w-6 h-6 bg-gray-200 border-2 border-black"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="module-select border-4 border-cyber bg-cyber/10 p-4 cursor-pointer hover:bg-cyber/30 transition-colors">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-2xl">💰</span>
+                                        <span class="font-bold">Ventes</span>
+                                    </div>
+                                    <div class="w-6 h-6 bg-cyber border-2 border-black flex items-center justify-center">
+                                        <span class="text-black font-black">✓</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="module-select border-2 border-black bg-white p-4 cursor-pointer hover:bg-gray-50 transition-colors">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-2xl">📦</span>
+                                        <span class="font-bold">Inventaire</span>
+                                    </div>
+                                    <div class="w-6 h-6 bg-gray-200 border-2 border-black"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 p-4 bg-purple-100 border-l-4 border-purple-600">
+                            <div class="font-mono text-xs font-bold mb-1">AVANTAGES →</div>
+                            <p class="text-sm">Processus guidé • Réduit les erreurs • Onboarding facile</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Interface 4: Design System - 3 columns -->
+                <div class="col-span-3 bg-white brutal-border hover-lift">
+                    <div class="p-8 striped border-b-4 border-black">
+                        <div class="font-mono text-xs text-brutal mb-2 tracking-wider">[ 04 ] COMPOSANTS</div>
+                        <h3 class="text-3xl font-black mb-2">Design System</h3>
+                        <p class="text-gray-600 font-serif italic">Librairie UI complète</p>
+                    </div>
+                    
+                    <div class="p-8">
+                        <!-- Colors -->
+                        <div class="mb-8">
+                            <div class="font-mono text-xs font-bold mb-4">PALETTE →</div>
+                            <div class="grid grid-cols-6 gap-3">
+                                <div class="text-center">
+                                    <div class="w-full h-20 bg-brutal border-3 border-black mb-2"></div>
+                                    <div class="font-mono text-xs font-bold">BRUTAL</div>
+                                    <div class="font-mono text-xs text-gray-500">#FF0055</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="w-full h-20 bg-cyber border-3 border-black mb-2"></div>
+                                    <div class="font-mono text-xs font-bold">CYBER</div>
+                                    <div class="font-mono text-xs text-gray-500">#00FF88</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="w-full h-20 bg-electric border-3 border-black mb-2"></div>
+                                    <div class="font-mono text-xs font-bold">ELECTRIC</div>
+                                    <div class="font-mono text-xs text-gray-500">#FFFF00</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="w-full h-20 bg-void border-3 border-black mb-2"></div>
+                                    <div class="font-mono text-xs font-bold">VOID</div>
+                                    <div class="font-mono text-xs text-gray-500">#0A0E27</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="w-full h-20 bg-blue-500 border-3 border-black mb-2"></div>
+                                    <div class="font-mono text-xs font-bold">PRIMARY</div>
+                                    <div class="font-mono text-xs text-gray-500">#3B82F6</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="w-full h-20 bg-purple-600 border-3 border-black mb-2"></div>
+                                    <div class="font-mono text-xs font-bold">ACCENT</div>
+                                    <div class="font-mono text-xs text-gray-500">#9333EA</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Buttons -->
+                        <div class="mb-8">
+                            <div class="font-mono text-xs font-bold mb-4">BOUTONS →</div>
+                            <div class="flex flex-wrap gap-3">
+                                <button class="px-6 py-3 bg-brutal text-white font-bold border-3 border-black hover:translate-x-1 hover:translate-y-1 transition-transform">
+                                    PRIMARY
+                                </button>
+                                <button class="px-6 py-3 bg-white text-black font-bold border-3 border-black hover:translate-x-1 hover:translate-y-1 transition-transform">
+                                    SECONDARY
+                                </button>
+                                <button class="px-6 py-3 bg-cyber text-black font-bold border-3 border-black hover:translate-x-1 hover:translate-y-1 transition-transform">
+                                    SUCCESS
+                                </button>
+                                <button class="px-6 py-3 bg-electric text-black font-bold border-3 border-black hover:translate-x-1 hover:translate-y-1 transition-transform">
+                                    WARNING
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Components -->
+                        <div>
+                            <div class="font-mono text-xs font-bold mb-4">COMPOSANTS →</div>
+                            <div class="grid grid-cols-3 gap-4">
+                                <div class="p-4 border-2 border-black">
+                                    <div class="text-xs font-mono mb-2">CHIPS</div>
+                                    <div class="flex gap-2">
+                                        <span class="px-3 py-1 bg-brutal text-white text-xs font-bold">ADMIN</span>
+                                        <span class="px-3 py-1 bg-cyber text-black text-xs font-bold">EDIT</span>
+                                        <span class="px-3 py-1 bg-yellow-200 text-black text-xs font-bold">VIEW</span>
+                                    </div>
+                                </div>
+                                <div class="p-4 border-2 border-black">
+                                    <div class="text-xs font-mono mb-2">TOGGLES</div>
+                                    <div class="flex gap-3">
+                                        <div class="toggle-switch active w-14 h-7 bg-cyber border-2 border-black relative cursor-pointer">
+                                            <div class="toggle-circle absolute w-5 h-5 bg-black top-0.5 left-0.5"></div>
+                                        </div>
+                                        <div class="toggle-switch w-14 h-7 bg-gray-300 border-2 border-black relative cursor-pointer">
+                                            <div class="toggle-circle absolute w-5 h-5 bg-black top-0.5 left-0.5"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="p-4 border-2 border-black">
+                                    <div class="text-xs font-mono mb-2">BADGES</div>
+                                    <div class="flex gap-2">
+                                        <span class="px-2 py-1 bg-black text-white text-xs font-bold">NEW</span>
+                                        <span class="px-2 py-1 bg-electric text-black text-xs font-bold">HOT</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-6 p-4 bg-gray-100 border-l-4 border-black">
+                            <div class="font-mono text-xs font-bold mb-1">AVANTAGES →</div>
+                            <p class="text-sm">Cohérence visuelle • Dev accéléré • Maintenance facile</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom CTA Section -->
+        <div class="mt-24 bg-void text-white p-16 brutal-border animate-rotate-in opacity-0 delay-400">
+            <div class="grid grid-cols-2 gap-16">
+                <div>
+                    <div class="font-mono text-cyber text-xs mb-4 tracking-widest">PRÊT À DÉMARRER ?</div>
+                    <h2 class="text-6xl font-black mb-6 leading-tight">
+                        Implémentez<br/>
+                        <span class="text-electric">votre système</span>
+                    </h2>
+                    <p class="text-xl text-gray-300 font-serif italic mb-8">
+                        Toutes les interfaces sont prêtes pour l'intégration Angular avec SCSS. Design system complet inclus.
+                    </p>
+                    <button class="px-8 py-4 bg-electric text-black font-black text-lg border-3 border-black hover:translate-x-2 hover:translate-y-2 transition-transform">
+                        DOCUMENTATION →
+                    </button>
+                </div>
+                
+                <div class="space-y-6">
+                    <div class="flex items-start gap-4 p-6 bg-white/10 backdrop-blur border-l-4 border-cyber">
+                        <div class="text-3xl">⚡</div>
+                        <div>
+                            <div class="font-bold text-lg mb-1">Gestion Instantanée</div>
+                            <div class="text-gray-400 text-sm">Modifications en temps réel avec feedback visuel immédiat</div>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4 p-6 bg-white/10 backdrop-blur border-l-4 border-brutal">
+                        <div class="text-3xl">🔒</div>
+                        <div>
+                            <div class="font-bold text-lg mb-1">Sécurité Renforcée</div>
+                            <div class="text-gray-400 text-sm">Traçabilité complète avec historique et validation</div>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-4 p-6 bg-white/10 backdrop-blur border-l-4 border-electric">
+                        <div class="text-3xl">📱</div>
+                        <div>
+                            <div class="font-bold text-lg mb-1">Responsive Design</div>
+                            <div class="text-gray-400 text-sm">Interface adaptée desktop, tablette et mobile</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-void text-white py-8 mt-16 border-t-4 border-electric">
+        <div class="max-w-[1600px] mx-auto px-8">
+            <div class="flex justify-between items-center">
+                <div class="font-mono text-xs text-gray-500">
+                    SYSTEM v2.5.0 // 2026
+                </div>
+                <div class="flex gap-6 font-mono text-xs">
+                    <a href="#" class="hover:text-electric transition-colors">ANGULAR</a>
+                    <a href="#" class="hover:text-cyber transition-colors">SCSS</a>
+                    <a href="#" class="hover:text-brutal transition-colors">TAILWIND</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Chip cycling
+        document.querySelectorAll('.chip-interactive').forEach(chip => {
+            chip.addEventListener('click', function() {
+                const types = ['ADMIN', 'EDIT', 'VIEW'];
+                const colors = ['bg-brutal text-white', 'bg-cyber text-black', 'bg-yellow-200 text-black'];
+                
+                const currentText = this.textContent.trim();
+                const currentIndex = types.indexOf(currentText);
+                const nextIndex = (currentIndex + 1) % types.length;
+                
+                // Remove all color classes
+                colors.forEach(c => {
+                    c.split(' ').forEach(cls => this.classList.remove(cls));
+                });
+                
+                // Add new color classes
+                colors[nextIndex].split(' ').forEach(cls => this.classList.add(cls));
+                this.textContent = types[nextIndex];
+            });
+        });
+
+        // Module selection
+        document.querySelectorAll('.module-select').forEach(module => {
+            module.addEventListener('click', function() {
+                const isSelected = this.classList.contains('border-cyber');
+                
+                if (isSelected) {
+                    this.classList.remove('border-cyber', 'bg-cyber/10', 'border-4');
+                    this.classList.add('border-black', 'bg-white', 'border-2');
+                    this.querySelector('.w-6').classList.remove('bg-cyber');
+                    this.querySelector('.w-6').classList.add('bg-gray-200');
+                    this.querySelector('.w-6').innerHTML = '';
+                } else {
+                    this.classList.add('border-cyber', 'bg-cyber/10', 'border-4');
+                    this.classList.remove('border-black', 'bg-white', 'border-2');
+                    this.querySelector('.w-6').classList.add('bg-cyber');
+                    this.querySelector('.w-6').classList.remove('bg-gray-200');
+                    this.querySelector('.w-6').innerHTML = '<span class="text-black font-black">✓</span>';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
